@@ -36,6 +36,15 @@ void sigpipe_teardown(void);
 
 // Returns the file descriptor to poll() for readability, or -1 if
 // setup failed or was not called.
+//
+// Gotcha: poll()/select(), unlike read()/write(), are not restarted by
+// SA_RESTART. Every signal sigpipe_setup() catches interrupts poll()
+// with EINTR -- including, and especially, the one you're waiting for.
+// A poll() loop over this fd must retry on EINTR rather than treat it
+// as a timeout; by the time it's interrupted, the byte is typically
+// already sitting in the pipe, so the very next poll() call returns
+// immediately with data ready. See examples/basic.c for a loop that
+// gets this right.
 int sigpipe_fd(void);
 
 // Reads one pending signal. Returns 1 and fills out_signum, or 0 if no

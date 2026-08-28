@@ -31,6 +31,8 @@ main(void)
     int ret = poll(&pfd, 1, 2000);
 
     if (ret < 0) {
+      /* poll() isn't SA_RESTART-safe: the signal we're waiting for
+         interrupts it too. Retry -- see sigpipe_fd()'s doc comment. */
       if (errno == EINTR)
         continue;
 
